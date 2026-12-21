@@ -6,6 +6,6 @@
   ],
   "enabledManagers": [
     "github-actions",
-    "pip_requirements"
+    "pep621"
   ]
 }

@@ -17,13 +17,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          python-version: "3.15"
-          cache: pip
-      - run: pip install -r requirements_test.txt
-      - run: ruff check .
-      - run: ruff format --check .
+          enable-cache: true
+      # The Python and every package, transitive ones included, come from pyproject.toml and
+      # uv.lock: CI tests exactly the environment the lock pins.
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
 
   mypy:
     name: Type check
@@ -32,9 +33,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          python-version: "3.15"
-          cache: pip
-      - run: pip install -r requirements_test.txt
-      - run: mypy custom_components/labelito
+          enable-cache: true
+      # The Python and every package, transitive ones included, come from pyproject.toml and
+      # uv.lock: CI tests exactly the environment the lock pins.
+      - run: uv sync --locked
+      - run: uv run mypy custom_components/labelito

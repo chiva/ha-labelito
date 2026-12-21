@@ -409,7 +409,7 @@ of silently discarding the dictated text.
 
 `tests/test_intents.py` locks this down, including a `recognize_best` regression test over the
 shipped YAML so the behavior can be re-validated if the sentence files change. Those tests run
-against the real hassil (pinned in `requirements_test.txt` — it is not a dependency of the Home
+against the real hassil (pinned in `pyproject.toml`'s test group — it is not a dependency of the Home
 Assistant wheel, so without the pin they would silently skip).
 
 ## Reference
