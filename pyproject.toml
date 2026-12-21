@@ -54,7 +54,7 @@ test = [
 # `except (A, B):` to the unparenthesized form. Freeze the version so a future ruff that reverses
 # that behaviour can't turn `ruff format --check` red on an unrelated PR. Renovate bumps this
 # deliberately (and we re-verify formatting when it does).
-lint = ["ruff==0.17.7"]
+lint = ["ruff==0.17.8"]
 typing = ["mypy==2.5.0"]
 dev = [
     { include-group = "test" },
