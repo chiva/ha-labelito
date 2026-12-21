@@ -17,18 +17,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          # pytest-homeassistant-custom-component is welded to one HA core version; single Python
-          # version is the norm (matrixing HA versions is the meaningful axis if wanted later).
-          python-version: "3.15"
-          cache: pip
-      - run: pip install -r requirements_test.txt
+          enable-cache: true
+      # The Python and every package, transitive ones included, come from pyproject.toml and
+      # uv.lock: CI tests exactly the environment the lock pins.
+      - run: uv sync --locked
       - name: Run tests
         # Coverage source and the 85% floor both come from pyproject.toml, so a bare `--cov` here
         # behaves identically to a local run. The floor is what gates the PR; the Codecov upload
         # below only publishes the number, which is why it stays non-blocking.
-        run: pytest --cov --cov-report=xml --cov-report=term-missing
+        run: uv run pytest --cov --cov-report=xml --cov-report=term-missing
       - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           files: coverage.xml

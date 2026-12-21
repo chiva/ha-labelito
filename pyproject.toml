@@ -1,7 +1,66 @@
 # Tooling configuration for the labelito Home Assistant integration. This is a HACS
-# custom_components integration, not a distributable package, so there is no [build-system] or
-# [project] table — the installable version lives in custom_components/labelito/manifest.json and
-# is bumped by release-please.
+# custom_components integration, not a distributable package: the [project] table only anchors the
+# uv-locked dev environment, and the installable version lives in
+# custom_components/labelito/manifest.json, bumped by release-please.
+[project]
+name = "ha-labelito"
+version = "0.0.0"
+# Home Assistant core's own Python (its .python-version): tests run on what Home Assistant runs.
+requires-python = ">=3.14.2,<3.15"
+dependencies = []
+
+[tool.uv]
+# Relative exclude-newer durations need uv 0.9.17+; older uv would misread the lock.
+required-version = ">=0.9.17"
+# Supply-chain cooldown: resolve only files uploaded at least 2 days ago. Renovate waits 3 days
+# (minimumReleaseAge), so every version it proposes is already visible here, and the spare day
+# covers wheels uploaded after a release's first file. Lock-file maintenance relies on this.
+exclude-newer = "2 days"
+package = false
+default-groups = ["dev"]
+# The harness's mock_bluetooth_adapters fixture patches habluetooth internals on every test, but
+# the stack reaches us only as `habluetooth>=4.0` through home-assistant-bluetooth: left free, lock
+# maintenance follows it to releases that drop what the fixture patches (habluetooth 10 removed
+# recover_adapter and errored every test at setup). Constrained to
+# homeassistant/package_constraints.txt for the core the harness pins; bump them with it.
+constraint-dependencies = [
+    "bleak==3.0.2",
+    "bleak-retry-connector==4.7.1",
+    "bluetooth-adapters==2.4.0",
+    "bluetooth-auto-recovery==1.6.4",
+    "bluetooth-data-tools==1.29.24",
+    "dbus-fast==5.0.22",
+    "habluetooth==7.1.2",
+]
+
+[dependency-groups]
+test = [
+    # pytest-homeassistant-custom-component is welded to one Home Assistant core version — this pin
+    # pulls homeassistant==2026.10.4 transitively. Bump both together (the HAcc release notes name
+    # the HA version each release targets).
+    "pytest-homeassistant-custom-component==0.13.375",
+    # hassil is what Home Assistant's conversation integration matches sentences with, and it is
+    # NOT a dependency of the core wheel — it is installed at runtime from that integration's
+    # manifest. Some tests feed the shipped custom_sentences/ YAML through the real recognize_best
+    # to prove the voice grammar behaves as designed (which sentence wins, and that each file is
+    # valid on its own); they are importorskip-guarded, so without this line they silently skip and
+    # the load-bearing claims go unchecked. Pinned to the version
+    # homeassistant/components/conversation/manifest.json requires for the core version above —
+    # bump it with the HAcc pin.
+    "hassil==3.12.1",
+    "pytest-cov==7.1.0",
+]
+# Pinned exact: ruff's py314 formatter regression (astral-sh/ruff#23090, #25901) rewrites
+# `except (A, B):` to the unparenthesized form. Freeze the version so a future ruff that reverses
+# that behaviour can't turn `ruff format --check` red on an unrelated PR. Renovate bumps this
+# deliberately (and we re-verify formatting when it does).
+lint = ["ruff==0.17.7"]
+typing = ["mypy==2.5.0"]
+dev = [
+    { include-group = "test" },
+    { include-group = "lint" },
+    { include-group = "typing" },
+]
 
 [tool.ruff]
 # Home Assistant 2026.7 requires Python >=3.14.2, so the integration targets 3.14.
